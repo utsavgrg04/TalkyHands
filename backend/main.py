@@ -22,6 +22,10 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from fastapi import FastAPI
+
+app = FastAPI()
+
 from backend.env_loader import load_dotenv_file
 
 load_dotenv_file()
