@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TalkyHands — Communication Without Barriers</title>
+  <meta name="description" content="TalkyHands v2.0 — AI sign language translator, dashboard, login, two-way conversation, animated avatar, classroom notes, custom sign trainer, noise removal, and emergency SOS." />
+  <meta name="theme-color" content="#071b3b" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='22' fill='%23071b3b'/%3E%3Cpath d='M32 56V32a4 4 0 0 1 8 0v14m0-18a4 4 0 0 1 8 0v18m0-14a4 4 0 0 1 8 0v18m0-10a4 4 0 0 1 8 0v18c0 12-8 20-20 20h-4c-10 0-16-6-18-16l-3-10a4 4 0 0 1 7.6-2.4L32 56z' fill='none' stroke='%2342d7d0' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+
+  <!-- ================= AUTH SCREEN (LOGIN / REGISTER) ================= -->
+  <div id="auth-screen" class="auth-screen open" role="dialog" aria-modal="true" aria-labelledby="auth-heading">
+    <div class="auth-card">
+      <div class="auth-hero">
+        <div class="auth-brand">
+          <div style="width:48px;height:48px;border-radius:14px;background:rgba(66,215,208,0.14);display:grid;place-items:center;color:#42d7d0;">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 11V6a2 2 0 0 0-4 0v5" />
+              <path d="M14 10V4a2 2 0 0 0-4 0v6" />
+              <path d="M10 10.5V6a2 2 0 0 0-4 0v8" />
+              <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+            </svg>
+          </div>
+          <div>
+            <h1>TalkyHands</h1>
+            <span>Communication Without Barriers</span>
+          </div>
+        </div>
+
+        <div class="auth-hero-copy">
+          <h2>AI-powered two-way sign language platform for everyday &amp; emergency communication.</h2>
+          <p>Real-time hand tracking, bilingual English &amp; Hindi output, smart classroom notes, custom sign learning, and instant WhatsApp/SMS/112 SOS — online or offline.</p>
+        </div>
+
+        <div class="auth-feature-list">
+          <div class="auth-feature-item"><span class="auth-feature-dot"></span>Two-Way Live Conversation with Signing Avatar</div>
+          <div class="auth-feature-item"><span class="auth-feature-dot"></span>2-Hand MediaPipe Tracking + Adaptive k-NN Trainer</div>
+          <div class="auth-feature-item"><span class="auth-feature-dot"></span>Hybrid Gemini AI + Zero-Failure Offline Fallback</div>
+          <div class="auth-feature-item"><span class="auth-feature-dot"></span>One-Tap SOS with 112 Call, SMS &amp; WhatsApp GPS</div>
+        </div>
+      </div>
+
+      <div class="auth-form-pane">
+        <h2 id="auth-heading" style="margin:0 0 4px;font-size:1.35rem;font-weight:800;color:var(--ink);">Welcome to TalkyHands</h2>
+        <p style="margin:0 0 16px;font-size:0.84rem;color:var(--ink-secondary);">Sign in to access your dashboard, saved notes, and emergency contact profile.</p>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" id="auth-tab-login" data-auth-mode="login">Login</button>
+          <button type="button" class="auth-tab" id="auth-tab-register" data-auth-mode="register">Create Account</button>
+        </div>
+
+        <div id="auth-error" class="auth-error" role="alert"></div>
+
+        <!-- Login Form -->
+        <form id="form-login" class="stack" style="gap:11px;">
+          <div>
+            <label class="field-label" for="login-email">Email</label>
+            <input id="login-email" type="email" class="input" placeholder="you@example.com" required autocomplete="email" />
+          </div>
+          <div>
+            <label class="field-label" for="login-password">Password</label>
+            <input id="login-password" type="password" class="input" placeholder="Enter password" required autocomplete="current-password" />
+          </div>
+          <button type="submit" id="btn-login-submit" class="btn btn-primary" style="width:100%;padding:0.74rem;">Login to Dashboard</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="form-register" class="stack" style="gap:10px;display:none;">
+          <div>
+            <label class="field-label" for="reg-name">Full Name</label>
+            <input id="reg-name" type="text" class="input" placeholder="e.g. Priya Verma" required />
+          </div>
+          <div>
+            <label class="field-label" for="reg-email">Email</label>
+            <input id="reg-email" type="email" class="input" placeholder="you@example.com" required />
+          </div>
+          <div class="field-row">
+            <div>
+              <label class="field-label" for="reg-password">Password</label>
+              <input id="reg-password" type="password" class="input" placeholder="Min 6 chars" minlength="6" required />
+            </div>
+            <div>
+              <label class="field-label" for="reg-role">Role</label>
+              <select id="reg-role" class="select">
+                <option>Student / User</option>
+                <option>Deaf / Hard-of-Hearing</option>
+                <option>Caregiver / Parent</option>
+                <option>Teacher / Educator</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="reg-em-phone">Emergency Contact Phone (optional)</label>
+            <input id="reg-em-phone" type="tel" class="input" placeholder="+91 9876543210" />
+          </div>
+          <button type="submit" id="btn-reg-submit" class="btn btn-primary" style="width:100%;padding:0.74rem;">Create Free Account</button>
+        </form>
+
+        <div class="auth-divider">OR INSTANT ACCESS</div>
+
+        <button type="button" id="btn-demo-login" class="btn btn-soft" style="width:100%;padding:0.7rem;">
+          Try Demo Account (One-Click)
+        </button>
+        <div class="demo-hint mono">demo@talkyhands.ai · Talky@2026</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SIDEBAR ================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <a class="brand" href="#dashboard" data-view-link="dashboard">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 11V6a2 2 0 0 0-4 0v5" />
+            <path d="M14 10V4a2 2 0 0 0-4 0v6" />
+            <path d="M10 10.5V6a2 2 0 0 0-4 0v8" />
+            <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">TalkyHands</span>
+          <span class="brand-sub">Communication Without Barriers</span>
+        </div>
+      </a>
+
+      <nav class="primary-nav" role="tablist" aria-label="Workspace modes">
+        <button class="nav-tab active" data-view="dashboard" role="tab" id="tab-dashboard">Dashboard</button>
+        <button class="nav-tab" data-view="conversation" role="tab" id="tab-conversation">Two-Way Talk</button>
+        <button class="nav-tab" data-view="translator" role="tab" id="tab-translator">Live Translator</button>
+        <button class="nav-tab" data-view="avatar" role="tab" id="tab-avatar">Avatar &amp; Alerts</button>
+        <button class="nav-tab" data-view="notes" role="tab" id="tab-notes">Classroom Notes</button>
+        <button class="nav-tab" data-view="trainer" role="tab" id="tab-trainer">AI Trainer &amp; Audio</button>
+        <button class="nav-tab sos-tab" data-view="emergency" role="tab" id="tab-emergency">Emergency SOS</button>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-toggle" role="group" aria-label="Language selector">
+          <button type="button" class="lang-btn active" id="lang-btn-en" data-lang="en-IN">EN (IN)</button>
+          <button type="button" class="lang-btn" id="lang-btn-hi" data-lang="hi-IN">हिंदी</button>
+        </div>
+
+        <button type="button" id="btn-user-profile" class="user-chip" title="Open Profile & Emergency Contact Settings">
+          <span class="user-avatar" id="sidebar-user-avatar">A</span>
+          <span class="user-meta">
+            <span class="user-name" id="sidebar-user-name">Aarav Sharma</span>
+            <span class="user-role" id="sidebar-user-role">Demo User</span>
+          </span>
+        </button>
+
+        <button id="btn-offline-toggle" class="status-chip" title="Toggle simulated offline mode to test PWA queue & local fallback">
+          <span class="status-dot"></span>
+          <span id="offline-label">Online</span>
+          <span id="sync-badge" class="mono" style="display:none;"></span>
+        </button>
+
+        <button id="btn-header-sos" class="sos-trigger-btn">SOS Emergency</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="main-shell">
+
+    <!-- ==================== VIEW 0: DASHBOARD ==================== -->
+    <section id="view-dashboard" class="view-panel active">
+      <div class="view-header">
+        <div>
+          <h1 class="view-title" id="dash-greeting">Welcome back, Aarav!</h1>
+          <p class="view-desc">Live overview of your translations, learned custom signs, study notes, and emergency readiness.</p>
+        </div>
+        <div class="meta-pill-row">
+          <span class="meta-pill" id="dash-ai-pill">AI Engine: Checking…</span>
+          <span class="meta-pill" id="dash-model-pill">Model: Geometric + k-NN</span>
+          <button type="button" class="btn btn-sm" id="btn-dash-refresh">Refresh</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Translations</span>
+          <span class="kpi-val" id="kpi-translations">0</span>
+          <span class="kpi-sub" id="kpi-avg-conf">Avg confidence: —</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Custom Signs Learned</span>
+          <span class="kpi-val" id="kpi-custom-signs">0</span>
+          <span class="kpi-sub">+14 built-in EN/HI signs</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Classroom Notes</span>
+          <span class="kpi-val" id="kpi-notes">0</span>
+          <span class="kpi-sub">With quiz flashcards</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Alerts &amp; SOS Logs</span>
+          <span class="kpi-val" id="kpi-alerts">0</span>
+          <span class="kpi-sub" id="kpi-em-count">0 emergency incidents</span>
+        </div>
+      </div>
+
+      <div class="quick-grid">
+        <button type="button" class="quick-card" data-view-jump="conversation">
+          <span class="quick-title">Start Two-Way Talk</span>
+          <span class="quick-desc">Split-screen sign-to-speech &amp; voice-to-avatar live chat.</span>
+        </button>
+        <button type="button" class="quick-card" data-view-jump="translator">
+          <span class="quick-title">Open Live Translator</span>
+          <span class="quick-desc">2-hand webcam tracking with EN/HI grammar fix.</span>
+        </button>
+        <button type="button" class="quick-card" data-view-jump="notes">
+          <span class="quick-title">Classroom Notes</span>
+          <span class="quick-desc">Live captions into summaries, deadlines &amp; quiz cards.</span>
+        </button>
+        <button type="button" class="quick-card danger" data-view-jump="emergency">
+          <span class="quick-title">Emergency SOS</span>
+          <span class="quick-desc">One-tap 112 call, SMS, WhatsApp &amp; GPS share.</span>
+        </button>
+      </div>
+
+      <div class="split-grid">
+        <div class="stack">
+          <div class="surface">
+            <div class="surface-head">
+              <div>
+                <h3 class="surface-title">Emotion Distribution</h3>
+                <span class="surface-sub">Computed from real SQLite translation history</span>
+              </div>
+            </div>
+            <div id="dash-emotion-bars"></div>
+          </div>
+
+          <div class="surface">
+            <div class="surface-head">
+              <div>
+                <h3 class="surface-title">Recent Translations</h3>
+                <span class="surface-sub">Latest gloss-to-natural-language outputs</span>
+              </div>
+              <button type="button" class="btn btn-sm" data-view-jump="translator">New Translation</button>
+            </div>
+            <div id="dash-recent-translations" class="log-list"></div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="surface">
+            <div class="surface-head">
+              <div>
+                <h3 class="surface-title">Emergency Readiness</h3>
+                <span class="surface-sub">Used automatically by SOS WhatsApp &amp; SMS alerts</span>
+              </div>
+              <button type="button" class="btn btn-sm btn-soft" id="btn-dash-edit-profile">Edit Contact</button>
+            </div>
+            <div id="dash-emergency-card" style="font-size:0.86rem;color:var(--ink-secondary);"></div>
+          </div>
+
+          <div class="surface">
+            <div class="surface-head">
+              <div>
+                <h3 class="surface-title">Most Used Signs</h3>
+                <span class="surface-sub">Top tokens across conversations &amp; translations</span>
+              </div>
+            </div>
+            <div id="dash-top-signs" class="tag-cloud"></div>
+          </div>
+
+          <div class="surface">
+            <div class="surface-head">
+              <div>
+                <h3 class="surface-title">Recent Notes</h3>
+              </div>
+              <button type="button" class="btn btn-sm" data-view-jump="notes">View All</button>
+            </div>
+            <div id="dash-recent-notes" class="log-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 1: TWO-WAY CONVERSATION ==================== -->
+    <section id="view-conversation" class="view-panel">
+      <div class="view-header">
+        <div>
+          <h2 class="view-title">Two-Way Live Conversation</h2>
+          <p class="view-desc">Deaf/hard-of-hearing user signs on the left; hearing person speaks or types on the right — live avatar replies instantly.</p>
+        </div>
+        <div class="btn-row">
+          <span class="meta-pill" id="convo-lang-pill">Language: EN (IN)</span>
+          <button type="button" class="btn btn-sm" id="btn-convo-clear">Clear Chat</button>
+        </div>
+      </div>
+
+      <div class="equal-grid">
+        <div class="surface">
+          <div class="surface-head">
+            <div>
+              <h3 class="surface-title">Signer Side (Sign → Speech)</h3>
+              <span class="surface-sub">Tap quick sign phrases or use your trained signs</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-soft" data-view-jump="translator">Use Webcam</button>
+          </div>
+
+          <div id="convo-sign-pad" class="sign-pad" style="margin-bottom:0.75rem;"></div>
+
+          <label class="field-label" for="convo-signer-input">Signer gloss or message</label>
+          <div class="btn-row" style="flex-wrap:nowrap;">
+            <input id="convo-signer-input" class="input" placeholder="e.g. I need doctor now" />
+            <button type="button" class="btn btn-primary btn-sm" id="btn-convo-signer-send">Correct &amp; Speak</button>
+          </div>
+        </div>
+
+        <div class="surface">
+          <div class="surface-head">
+            <div>
+              <h3 class="surface-title">Hearing Side (Speech → Avatar)</h3>
+              <span class="surface-sub">Speak using mic or type a reply for the signing avatar</span>
+            </div>
+          </div>
+
+          <div class="avatar-stage mini" style="margin-bottom:0.75rem;">
+            <canvas id="convo-avatar-canvas" width="320" height="240"></canvas>
+            <div class="avatar-caption" id="convo-avatar-caption">READY</div>
+          </div>
+
+          <div class="btn-row" style="flex-wrap:nowrap;">
+            <input id="convo-hearing-input" class="input" placeholder="Type reply or tap Mic…" />
+            <button type="button" class="btn btn-sm" id="btn-convo-hearing-mic">Mic</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-convo-hearing-send">Sign Reply</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="surface" style="margin-top:16px;">
+        <div class="surface-head">
+          <div>
+            <h3 class="surface-title">Shared Conversation Transcript</h3>
+            <span class="surface-sub">Logged in real time (persists corrections to your Dashboard)</span>
+          </div>
+          <button type="button" class="btn btn-sm" id="btn-convo-copy">Copy Transcript</button>
+        </div>
+        <div id="convo-feed" class="convo-feed">
+          <div class="empty-state">Tap a sign on the left or send a spoken reply on the right to start a live two-way conversation.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: LIVE TRANSLATOR ==================== -->
+    <section id="view-translator" class="view-panel">
+      <div class="view-header">
+        <div>
+          <h2 class="view-title">Live Sign Recognition &amp; Speech</h2>
+          <p class="view-desc">2-hand MediaPipe landmarks with temporal stability debouncing, EN/HI grammar correction &amp; emotion-aware voice.</p>
+        </div>
+        <div class="meta-pill-row">
+          <span class="meta-pill" id="pill-engine">Engine: Geometric + k-NN</span>
+          <span class="meta-pill" id="pill-classes">14 signs ready</span>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="stack">
+          <div class="surface">
+            <div class="surface-head">
+              <div>
+                <h3 class="surface-title">Webcam Sign Tracker (2-Hand)</h3>
+                <span class="surface-sub" id="camera-status-text">Camera off — start webcam or use the Demo Sign Pad below</span>
+              </div>
+              <div class="btn-row">
+                <button id="btn-camera-toggle" class="btn btn-primary btn-sm">Start Camera</button>
+                <label class="toggle-label"><input type="checkbox" id="chk-auto-speak" checked />Auto-speak</label>
+              </div>
+            </div>
+
+            <div class="camera-stage">
+              <video id="webcam-video" playsinline muted></video>
+              <canvas id="landmark-canvas"></canvas>
+              <div id="camera-placeholder" class="camera-placeholder">
+                <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                  <circle cx="12" cy="13" r="3" />
+                </svg>
+                <strong>Real-time MediaPipe 2-Hand Detection</strong>
+                <p>Click <em>Start Camera</em> to track up to two hands live with stability filtering, or test any sign in the Demo Pad below.</p>
+              </div>
+              <div class="camera-hud">
+                <span class="hud-badge" id="hud-mode">STANDBY</span>
+                <span class="hud-badge" id="hud-source">21 LANDMARKS</span>
+              </div>
+              <div class="hud-result">
+                <span class="hud-sign" id="hud-predicted-label">Waiting for sign…</span>
+                <span class="hud-conf" id="hud-predicted-conf">—</span>
+              </div>
+            </div>
+
+            <div id="sos-hold-banner" class="hold-banner">
+              <span id="sos-hold-text">Emergency sign detected! Triggering SOS in 3s…</span>
+              <button type="button" class="btn btn-sm" id="btn-cancel-sos-hold">Cancel</button>
+            </div>
+
+            <div style="margin-top:0.85rem;">
+              <div class="surface-sub" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <span>Finger extension vector (Thumb → Pinky)</span>
+                <span class="mono" id="hud-alternatives">No alternatives yet</span>
+              </div>
+              <div class="finger-bars">
+                <div class="finger-col"><div class="finger-track"><div class="finger-fill" id="fb-0"></div></div><span class="finger-lbl">THU</span></div>
+                <div class="finger-col"><div class="finger-track"><div class="finger-fill" id="fb-1"></div></div><span class="finger-lbl">IDX</span></div>
+                <div class="finger-col"><div class="finger-track"><div class="finger-fill" id="fb-2"></div></div><span class="finger-lbl">MID</span></div>
+                <div class="finger-col"><div class="finger-track"><div class="finger-fill" id="fb-3"></div></div><span class="finger-lbl">RNG</span></div>
+                <div class="finger-col"><div class="finger-track"><div class="finger-fill" id="fb-4"></div></div><span class="finger-lbl">PNK</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="surface">
+            <div class="surface-head">
+              <div>
+                <h3 class="surface-title">Interactive Sign Demo Pad</h3>
+                <span class="surface-sub">Sends real 21-point landmark + finger-spread vectors through the classifier (no hardcoded shortcuts).</span>
+              </div>
+            </div>
+            <div id="demo-sign-pad" class="sign-pad"></div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="surface">
+            <div class="surface-head">
+              <div>
+                <h3 class="surface-title">Translation &amp; AI Error Correction</h3>
+                <span class="surface-sub">Hybrid Gemini AI + offline Levenshtein &amp; grammar rules</span>
+              </div>
+              <button id="btn-clear-transcript" class="btn btn-sm">Clear</button>
+            </div>
+
+            <label class="field-label" for="gloss-input">Raw recognized gloss / test typos (editable)</label>
+            <textarea id="gloss-input" class="textarea" style="min-height:74px;" placeholder="Click signs or type typos like: I GO HOSPITL NOW PAIN"></textarea>
+
+            <div class="btn-row" style="margin-top:0.65rem;">
+              <button id="btn-correct-text" class="btn btn-primary btn-sm">Correct Grammar &amp; Save</button>
+              <button id="btn-speak-text" class="btn btn-soft btn-sm">Speak with Emotion Tone</button>
+              <button id="btn-send-to-avatar" class="btn btn-sm">Animate on Avatar</button>
+            </div>
+
+            <div id="correction-output" class="correction-box" style="display:none;">
+              <div class="correction-header">
+                <span>CORRECTED NATURAL OUTPUT <span id="correction-engine" class="engine-badge">offline_rules</span></span>
+                <span class="mono" id="correction-conf">94%</span>
+              </div>
+              <p class="correction-text" id="correction-text"></p>
+              <div id="correction-diffs" class="diff-tags"></div>
+            </div>
+
+            <div style="margin-top:0.85rem;">
+              <div class="surface-sub" style="margin-bottom:0.35rem;">Emotion &amp; Tone Detection</div>
+              <div class="emotion-bar">
+                <div class="emotion-primary">
+                  <div class="emotion-badge" id="emo-emoji">😌</div>
+                  <div>
+                    <div class="emotion-name" id="emo-label">Calm</div>
+                    <div class="emotion-reason" id="emo-reason">Neutral baseline prosody</div>
+                  </div>
+                </div>
+                <div class="mono" style="font-size:0.76rem;text-align:right;color:var(--ink-secondary);">
+                  <div id="emo-conf">Confidence: —</div>
+                  <div id="emo-prosody">rate 0.96 · pitch 1.00</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="surface">
+            <div class="surface-head">
+              <div>
+                <h3 class="surface-title">Live Avatar Mirror</h3>
+                <span class="surface-sub">Mirrors the active sign and facial emotion in real time</span>
+              </div>
+              <button class="btn btn-sm" data-view-jump="avatar">Expand</button>
+            </div>
+            <div class="avatar-stage mini">
+              <canvas id="mini-avatar-canvas" width="320" height="300"></canvas>
+              <div class="avatar-caption" id="mini-avatar-caption">READY</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: AVATAR & ALERTS ==================== -->
+    <section id="view-avatar" class="view-panel">
+      <div class="view-header">
+        <div>
+          <h2 class="view-title">AI Sign Language Avatar &amp; Sign-to-Notification</h2>
+          <p class="view-desc">Type, speak, or push live alerts and watch the avatar animate word-by-word with fingerspelling &amp; emotion.</p>
+        </div>
+        <div class="meta-pill-row">
+          <span class="meta-pill" id="ws-status-pill">Alerts WS: connecting…</span>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="surface">
+          <div class="surface-head">
+            <div>
+              <h3 class="surface-title">Animated Signing Avatar</h3>
+              <span class="surface-sub">Word-level pose engine + automatic A–Z fingerspelling fallback</span>
+            </div>
+            <div class="btn-row">
+              <label class="surface-sub" for="avatar-speed">Speed</label>
+              <select id="avatar-speed" class="select" style="width:auto;padding:0.28rem 0.55rem;font-size:0.78rem;">
+                <option value="0.7">0.7x</option>
+                <option value="1.0" selected>1.0x</option>
+                <option value="1.4">1.4x</option>
+              </select>
+              <button id="btn-avatar-stop" class="btn btn-sm">Stop</button>
+            </div>
+          </div>
+
+          <div class="avatar-stage hero">
+            <canvas id="hero-avatar-canvas" width="520" height="400"></canvas>
+            <div class="avatar-caption" id="hero-avatar-caption">READY</div>
+          </div>
+          <div id="avatar-gloss-queue" class="gloss-queue"></div>
+
+          <div style="margin-top:0.85rem;">
+            <label class="field-label" for="avatar-text-input">Text or speech to translate into sign language</label>
+            <div class="btn-row" style="flex-wrap:nowrap;">
+              <input id="avatar-text-input" class="input" placeholder="e.g. Hello please bring water tomorrow" value="Hello thank you please drink water" />
+              <button id="btn-avatar-mic" class="btn btn-sm">Mic</button>
+              <button id="btn-avatar-play" class="btn btn-primary btn-sm">Sign Text</button>
+            </div>
+            <div class="btn-row" style="margin-top:0.55rem;">
+              <button class="btn btn-sm" data-emo-test="neutral">Calm</button>
+              <button class="btn btn-sm" data-emo-test="happy">Happy</button>
+              <button class="btn btn-sm" data-emo-test="urgent">Urgent</button>
+              <button class="btn btn-sm" data-emo-test="distressed">Distressed</button>
+              <button class="btn btn-sm" data-emo-test="confused">Confused</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface">
+          <div class="surface-head">
+            <div>
+              <h3 class="surface-title">Sign-to-Notification Feed</h3>
+              <span class="surface-sub">Incoming messages animate automatically with urgency emotion</span>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-bottom:0.75rem;">
+            <button class="btn btn-soft btn-sm" data-sim-notif="Mom|WhatsApp|Thank you! I love you. Please drink water and call home.">Sim: Mom</button>
+            <button class="btn btn-soft btn-sm" data-sim-notif="Campus Alert|SMS|Class moved to room 204. Wait for teacher!">Sim: Campus</button>
+            <button class="btn btn-danger btn-sm" data-sim-notif="Fire Safety|Alert|EMERGENCY! Stop and go to exit now! Help needed.">Sim: Fire Drill</button>
+          </div>
+          <div class="field-row" style="margin-bottom:0.55rem;">
+            <div>
+              <label class="field-label" for="notif-sender">Sender</label>
+              <input id="notif-sender" class="input" value="Professor Patel" />
+            </div>
+            <div>
+              <label class="field-label" for="notif-channel">Channel</label>
+              <select id="notif-channel" class="select">
+                <option>WhatsApp</option>
+                <option>SMS</option>
+                <option>Campus Alert</option>
+                <option>Email</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row" style="flex-wrap:nowrap;margin-bottom:0.85rem;">
+            <input id="notif-message" class="input" placeholder="Send a notification to convert to sign animation…" />
+            <button id="btn-send-notif" class="btn btn-primary btn-sm">Push &amp; Sign</button>
+          </div>
+          <div id="notif-list" class="notif-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: CLASSROOM NOTES ==================== -->
+    <section id="view-notes" class="view-panel">
+      <div class="view-header">
+        <div>
+          <h2 class="view-title">Smart Classroom Notes &amp; Quiz Cards</h2>
+          <p class="view-desc">Live EN/HI captions turned into structured summaries, deadlines, glossary cards, and quick revision flashcards.</p>
+        </div>
+        <div class="btn-row">
+          <button id="btn-load-sample-lecture" class="btn btn-sm">Load Sample Lecture</button>
+          <button id="btn-export-note-md" class="btn btn-sm" disabled>Export .md</button>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="stack">
+          <div class="surface">
+            <div class="surface-head">
+              <div>
+                <h3 class="surface-title">Live Lecture Speech Capture</h3>
+                <span class="surface-sub" id="lecture-status">Use live microphone captions or paste a lecture transcript</span>
+              </div>
+              <button id="btn-lecture-mic" class="btn btn-primary btn-sm">Start Live Captions</button>
+            </div>
+            <label class="field-label" for="note-title-input">Lecture Title (optional — auto-generated if empty)</label>
+            <input id="note-title-input" class="input" placeholder="e.g. Week 4 — AI & Accessibility" style="margin-bottom:0.65rem;" />
+            <label class="field-label" for="lecture-transcript">Classroom Transcript</label>
+            <textarea id="lecture-transcript" class="textarea" style="min-height:175px;" placeholder="Start live captions or click 'Load Sample Lecture' above…"></textarea>
+            <div class="btn-row" style="margin-top:0.7rem;">
+              <button id="btn-generate-notes" class="btn btn-primary">Generate Organized Notes</button>
+              <button id="btn-clear-lecture" class="btn">Clear</button>
+            </div>
+          </div>
+
+          <div class="surface">
+            <div class="surface-head">
+              <h3 class="surface-title">Saved Lecture History</h3>
+              <span class="surface-sub">Stored in SQLite (auto-synced offline)</span>
+            </div>
+            <div id="saved-notes-list" class="log-list"></div>
+          </div>
+        </div>
+
+        <div class="surface" id="note-output-card">
+          <div class="surface-head">
+            <div>
+              <h3 class="surface-title" id="note-out-title">Structured Notes Preview</h3>
+              <span class="surface-sub" id="note-out-meta">Generate notes to see summary, deadlines, glossary &amp; flashcards</span>
+            </div>
+            <button id="btn-copy-notes" class="btn btn-sm" disabled>Copy</button>
+          </div>
+          <div id="note-empty-state" class="empty-state">Click <strong>Load Sample Lecture</strong> then <strong>Generate Organized Notes</strong> to test key takeaways, deadline detection, signable glossary &amp; revision flashcards.</div>
+          <div id="note-content" style="display:none;">
+            <div class="note-section" style="border-top:none;margin-top:0;padding-top:0;">
+              <h4>Executive Summary</h4>
+              <p id="note-out-summary" style="margin:0;font-size:0.9rem;color:var(--ink);"></p>
+            </div>
+            <div class="note-section">
+              <h4>Key Takeaways</h4>
+              <ul id="note-out-points" class="note-list"></ul>
+            </div>
+            <div class="note-section">
+              <h4>Action Items &amp; Deadlines</h4>
+              <ul id="note-out-actions" class="note-list"></ul>
+            </div>
+            <div class="note-section">
+              <h4>Signable Key Glossary</h4>
+              <div id="note-out-glossary" class="glossary-grid"></div>
+            </div>
+            <div class="note-section">
+              <h4>Quick Revision Flashcards</h4>
+              <div id="note-out-quiz" class="quiz-grid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: AI TRAINER & AUDIO ==================== -->
+    <section id="view-trainer" class="view-panel">
+      <div class="view-header">
+        <div>
+          <h2 class="view-title">AI Custom Sign Trainer &amp; Noise Removal</h2>
+          <p class="view-desc">Teach TalkyHands new personalized gestures in seconds (k-NN + SQLite) and test real A/B background noise removal.</p>
+        </div>
+      </div>
+
+      <div class="equal-grid">
+        <div class="surface">
+          <div class="surface-head">
+            <div>
+              <h3 class="surface-title">Teach a New Sign (AI Learning)</h3>
+              <span class="surface-sub">Saves 21-point landmark samples &amp; retrains k-NN live</span>
+            </div>
+            <button id="btn-export-dataset" class="btn btn-sm">Export JSON</button>
+          </div>
+
+          <div class="field-row" style="margin-bottom:0.65rem;">
+            <div>
+              <label class="field-label" for="train-label">Sign Label</label>
+              <input id="train-label" class="input" placeholder="e.g. COFFEE" />
+            </div>
+            <div>
+              <label class="field-label" for="train-category">Category</label>
+              <select id="train-category" class="select">
+                <option>Custom</option>
+                <option>Daily</option>
+                <option>Classroom</option>
+                <option>Health</option>
+                <option>Emergency</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="field-label" for="train-phrase">Spoken Translation Phrase</label>
+          <input id="train-phrase" class="input" placeholder="e.g. Could I get a cup of coffee?" style="margin-bottom:0.7rem;" />
+
+          <div class="surface-sub" style="margin-bottom:0.35rem;">Capture 3+ samples from webcam (auto countdown) or use a preset:</div>
+          <div class="btn-row" style="margin-bottom:0.65rem;">
+            <button id="btn-capture-webcam-sample" class="btn btn-soft btn-sm">Capture 1 Frame</button>
+            <button id="btn-capture-burst" class="btn btn-primary btn-sm">Auto Capture 3 Samples</button>
+            <button class="btn btn-sm" data-preset-sample="1,1,0,0,1">Preset: Shaka</button>
+            <button class="btn btn-sm" data-preset-sample="0.2,1,0,0,1">Preset: Rock</button>
+          </div>
+
+          <div class="emotion-bar" style="margin-bottom:0.75rem;">
+            <span class="mono" style="font-size:0.8rem;" id="train-sample-status">Captured samples: 0</span>
+            <button id="btn-clear-samples" class="btn btn-sm">Reset</button>
+          </div>
+
+          <button id="btn-save-trained-sign" class="btn btn-primary" style="width:100%;">Train &amp; Save Custom Sign</button>
+
+          <div class="note-section">
+            <h4>Your Learned Signs</h4>
+            <div id="custom-signs-list" class="log-list"></div>
+          </div>
+        </div>
+
+        <div class="surface">
+          <div class="surface-head">
+            <div>
+              <h3 class="surface-title">Real-Time Background Noise Removal</h3>
+              <span class="surface-sub">Web Audio bandpass + compressor + adaptive RMS gate</span>
+            </div>
+            <div class="btn-row">
+              <label class="toggle-label"><input type="checkbox" id="chk-denoise-enabled" checked />Filter ON</label>
+              <button id="btn-audio-toggle" class="btn btn-primary btn-sm">Start Mic Filter</button>
+            </div>
+          </div>
+
+          <div class="stack" style="gap:0.6rem;">
+            <canvas id="wave-raw" class="wave-canvas" width="520" height="112"></canvas>
+            <canvas id="wave-clean" class="wave-canvas" width="520" height="112"></canvas>
+          </div>
+
+          <div class="metric-strip">
+            <div class="metric-box"><span class="metric-lbl">Live Attenuation</span><span class="metric-val" id="metric-nr">0.0 dB</span></div>
+            <div class="metric-box"><span class="metric-lbl">Gate Status</span><span class="metric-val" id="metric-gate">Idle</span></div>
+            <div class="metric-box"><span class="metric-lbl">Voice Band</span><span class="metric-val" id="metric-band">100–3800 Hz</span></div>
+          </div>
+
+          <div class="stack" style="gap:0.55rem;margin-top:0.8rem;">
+            <div class="slider-row"><span style="min-width:110px;">Low-cut (Hum)</span><input id="rng-hp" type="range" min="40" max="300" value="100" /><span class="mono" id="val-hp">100 Hz</span></div>
+            <div class="slider-row"><span style="min-width:110px;">High-cut (Hiss)</span><input id="rng-lp" type="range" min="1800" max="7500" value="3800" /><span class="mono" id="val-lp">3800 Hz</span></div>
+            <div class="slider-row"><span style="min-width:110px;">Noise Gate</span><input id="rng-gate" type="range" min="5" max="120" value="28" /><span class="mono" id="val-gate">0.028</span></div>
+          </div>
+
+          <div class="ab-box">
+            <div class="btn-row" style="justify-content:space-between;">
+              <strong style="font-size:0.84rem;">4-Second Live A/B Mic Test</strong>
+              <button type="button" id="btn-record-ab" class="btn btn-soft btn-sm">Record 4s &amp; Denoise</button>
+            </div>
+            <div id="ab-status" class="surface-sub" style="margin-top:4px;">Record your mic with background fan/noise to hear Raw vs Denoised output side-by-side.</div>
+            <div id="ab-players" class="ab-grid" style="display:none;">
+              <div>
+                <div class="field-label">Raw Recording</div>
+                <audio id="ab-raw-player" controls style="width:100%;height:34px;"></audio>
+              </div>
+              <div>
+                <div class="field-label">Denoised Output (FastAPI DSP)</div>
+                <audio id="ab-clean-player" controls style="width:100%;height:34px;"></audio>
+              </div>
+            </div>
+          </div>
+
+          <div class="note-section">
+            <h4>Upload WAV File (Honest Server-Side DSP)</h4>
+            <div class="btn-row">
+              <input type="file" id="wav-upload-input" accept=".wav,audio/wav" class="input" style="max-width:250px;padding:0.35rem;" />
+              <button id="btn-denoise-wav" class="btn btn-soft btn-sm">Denoise WAV</button>
+            </div>
+            <div id="wav-denoise-result" style="margin-top:0.65rem;display:none;">
+              <div class="surface-sub" id="wav-metrics-text" style="margin-bottom:0.35rem;"></div>
+              <audio id="wav-audio-player" controls style="width:100%;height:34px;"></audio>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: EMERGENCY SOS ==================== -->
+    <section id="view-emergency" class="view-panel">
+      <div class="sos-hero">
+        <div>
+          <h2>Emergency SOS Mode</h2>
+          <p>One-tap high-contrast alert with repeating spoken voice, live GPS pin, saved contact dispatch links (112, SMS, WhatsApp, Maps), and offline queueing.</p>
+        </div>
+        <button id="btn-trigger-main-sos" class="btn" style="background:#ffffff;color:#991b1b;border:none;font-size:0.95rem;padding:0.75rem 1.35rem;font-weight:700;">Trigger Immediate SOS</button>
+      </div>
+
+      <div class="surface" style="margin-bottom:1.15rem;">
+        <div class="surface-head">
+          <div>
+            <h3 class="surface-title">Quick Accessible Emergency Cards</h3>
+            <span class="surface-sub" id="sos-contact-banner">Configured contact: Loading…</span>
+          </div>
+          <div class="btn-row">
+            <span class="mono" style="font-size:0.75rem;color:var(--ink-muted);" id="gps-readout">Location: ready</span>
+            <button type="button" class="btn btn-sm" id="btn-sos-edit-contact">Edit Contact</button>
+          </div>
+        </div>
+
+        <div class="sos-grid">
+          <button class="sos-card" data-sos-type="Call Ambulance" data-sos-msg="Medical emergency! Please call an ambulance to my location immediately.">
+            <span class="sos-card-icon">🚑</span><span class="sos-card-title">Call Ambulance</span><span class="sos-card-desc">Broadcast medical emergency + share GPS</span>
+          </button>
+          <button class="sos-card" data-sos-type="Need Doctor" data-sos-msg="I am deaf/hard-of-hearing and need a doctor right now.">
+            <span class="sos-card-icon">🩺</span><span class="sos-card-title">Need Doctor</span><span class="sos-card-desc">Request immediate medical checkup</span>
+          </button>
+          <button class="sos-card" data-sos-type="Can't Breathe" data-sos-msg="URGENT! I am having trouble breathing. Please call emergency services.">
+            <span class="sos-card-icon">🫁</span><span class="sos-card-title">Can't Breathe</span><span class="sos-card-desc">High-priority respiratory distress alert</span>
+          </button>
+          <button class="sos-card" data-sos-type="Fire / Danger" data-sos-msg="Danger or fire nearby! Please guide me to the safest exit immediately.">
+            <span class="sos-card-icon">🔥</span><span class="sos-card-title">Fire / Danger</span><span class="sos-card-desc">Evacuation assistance request</span>
+          </button>
+          <button class="sos-card" data-sos-type="Allergic Reaction" data-sos-msg="I am having a severe allergic reaction. Please help me get medication.">
+            <span class="sos-card-icon">⚠️</span><span class="sos-card-title">Allergic Reaction</span><span class="sos-card-desc">Alerts bystanders to allergy risk</span>
+          </button>
+          <button class="sos-card" data-sos-type="Lost / Need Help" data-sos-msg="I am lost and need assistance contacting my emergency contact.">
+            <span class="sos-card-icon">📍</span><span class="sos-card-title">Lost / Need Help</span><span class="sos-card-desc">Share current coordinates &amp; ask for help</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="surface">
+        <div class="surface-head">
+          <h3 class="surface-title">Emergency Incident History</h3>
+          <span class="surface-sub">Persisted in FastAPI SQLite (queues offline automatically)</span>
+        </div>
+        <div id="emergency-logs-list" class="log-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= PROFILE & EMERGENCY CONTACT MODAL ================= -->
+  <div id="profile-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <div class="modal-card">
+      <div class="surface-head" style="margin-bottom:14px;">
+        <h3 id="profile-modal-title" class="surface-title">Account &amp; Emergency Contact</h3>
+        <button type="button" id="btn-close-profile" class="btn btn-sm">Close</button>
+      </div>
+      <form id="form-profile" class="stack" style="gap:11px;">
+        <div>
+          <label class="field-label" for="prof-name">Full Name</label>
+          <input id="prof-name" class="input" required />
+        </div>
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="prof-role">Role</label>
+            <select id="prof-role" class="select">
+              <option>Demo User</option>
+              <option>Student / User</option>
+              <option>Deaf / Hard-of-Hearing</option>
+              <option>Caregiver / Parent</option>
+              <option>Teacher / Educator</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="prof-lang">Default Language</label>
+            <select id="prof-lang" class="select">
+              <option value="en-IN">English (India)</option>
+              <option value="hi-IN">Hindi (हिंदी)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="prof-em-name">Emergency Contact Name</label>
+            <input id="prof-em-name" class="input" placeholder="e.g. Mom / Dr. Rao" />
+          </div>
+          <div>
+            <label class="field-label" for="prof-em-phone">Emergency Phone</label>
+            <input id="prof-em-phone" class="input" placeholder="+919876543210" />
+          </div>
+        </div>
+        <div class="btn-row" style="justify-content:space-between;margin-top:6px;">
+          <button type="button" id="btn-logout" class="btn btn-danger btn-sm">Logout</button>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= SOS OVERLAY ================= -->
+  <div id="sos-overlay" class="sos-overlay" role="alertdialog" aria-modal="true" aria-labelledby="sos-overlay-title">
+    <div class="sos-overlay-card">
+      <span class="sos-overlay-badge" id="sos-overlay-id">SOS-ACTIVE</span>
+      <h2 id="sos-overlay-title" style="margin:0 0 0.35rem;font-size:1.5rem;color:#991b1b;">Emergency Alert Active</h2>
+      <p id="sos-overlay-msg" style="margin:0;font-size:1.05rem;font-weight:600;"></p>
+      <div class="sms-preview" id="sos-overlay-sms">Preparing dispatch packet…</div>
+      <div class="sos-action-row" id="sos-action-links">
+        <a id="sos-link-call" class="sos-link-btn call" href="tel:112">Call 112</a>
+        <a id="sos-link-wa" class="sos-link-btn wa" href="#" target="_blank" rel="noopener">WhatsApp Alert</a>
+        <a id="sos-link-sms" class="sos-link-btn sms" href="#">Send SMS</a>
+        <a id="sos-link-maps" class="sos-link-btn maps" href="#" target="_blank" rel="noopener" style="display:none;">Open Maps</a>
+      </div>
+      <div class="btn-row">
+        <button id="btn-sos-repeat-voice" class="btn btn-danger">Repeat Voice Alert</button>
+        <button id="btn-sos-stop-close" class="btn">Stop &amp; Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="/static/js/signs-data.js"></script>
+  <script src="/static/js/avatar.js"></script>
+  <script src="/static/js/camera.js"></script>
+  <script src="/static/js/audio.js"></script>
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/chatbot.js"></script>
+</body>
+</html>

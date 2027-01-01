@@ -1,0 +1,16 @@
+{
+  "name": "TalkyHands — Communication Without Barriers",
+  "short_name": "TalkyHands",
+  "description": "AI-powered sign language translator, two-way conversation, dashboard, avatar, emotion detection, grammar correction, emergency SOS, offline sync, custom sign learning, noise removal, and smart classroom notes.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#edf3ff",
+  "theme_color": "#071b3b",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='22' fill='%23071b3b'/%3E%3Cpath d='M32 56V32a4 4 0 0 1 8 0v14m0-18a4 4 0 0 1 8 0v18m0-14a4 4 0 0 1 8 0v18m0-10a4 4 0 0 1 8 0v18c0 12-8 20-20 20h-4c-10 0-16-6-18-16l-3-10a4 4 0 0 1 7.6-2.4L32 56z' fill='none' stroke='%2342d7d0' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "sizes": "96x96",
+      "type": "image/svg+xml"
+    }
+  ]
+}

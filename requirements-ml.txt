@@ -1,0 +1,6 @@
+# Optional ML training dependencies (for ml/collect_dataset.py and ml/train_lstm.py)
+numpy>=1.26.0
+opencv-python>=4.9.0
+mediapipe>=0.10.14
+tensorflow>=2.16.0
+scikit-learn>=1.4.0
